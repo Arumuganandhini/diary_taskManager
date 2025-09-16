@@ -1,641 +1,641 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daily Task Manager</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Daily Task Manager</title>
+   <style>
+       * {
+           margin: 0;
+           padding: 0;
+           box-sizing: border-box;
+       }
 
-        body {
-            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #6A4C93 0%, #8E44AD 50%, #9B59B6 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
+       body {
+           font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+           background: linear-gradient(135deg, #6A4C93 0%, #8E44AD 50%, #9B59B6 100%);
+           min-height: 100vh;
+           padding: 20px;
+       }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.98);
-            border-radius: 16px;
-            padding: 40px;
-            box-shadow: 0 25px 50px rgba(106, 76, 147, 0.2);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
+       .container {
+           max-width: 1200px;
+           margin: 0 auto;
+           background: rgba(255, 255, 255, 0.98);
+           border-radius: 16px;
+           padding: 40px;
+           box-shadow: 0 25px 50px rgba(106, 76, 147, 0.2);
+           backdrop-filter: blur(20px);
+           border: 1px solid rgba(255, 255, 255, 0.2);
+       }
 
-        h1 {
-            text-align: center;
-            color: #2C3E50;
-            margin-bottom: 40px;
-            font-size: 2.8rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, #6A4C93, #8E44AD);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            letter-spacing: -0.5px;
-        }
+       h1 {
+           text-align: center;
+           color: #2C3E50;
+           margin-bottom: 40px;
+           font-size: 2.8rem;
+           font-weight: 700;
+           background: linear-gradient(135deg, #6A4C93, #8E44AD);
+           -webkit-background-clip: text;
+           -webkit-text-fill-color: transparent;
+           background-clip: text;
+           letter-spacing: -0.5px;
+       }
 
-        .notifications {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 1000;
-            max-width: 350px;
-        }
+       .notifications {
+           position: fixed;
+           top: 20px;
+           right: 20px;
+           z-index: 1000;
+           max-width: 350px;
+       }
 
-        .notification {
-            background: linear-gradient(135deg, #E74C3C, #C0392B);
-            color: white;
-            padding: 16px 20px;
-            border-radius: 12px;
-            margin-bottom: 12px;
-            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.3);
-            animation: slideIn 0.5s ease;
-            cursor: pointer;
-            border-left: 4px solid #C0392B;
-            font-weight: 500;
-        }
+       .notification {
+           background: linear-gradient(135deg, #E74C3C, #C0392B);
+           color: white;
+           padding: 16px 20px;
+           border-radius: 12px;
+           margin-bottom: 12px;
+           box-shadow: 0 8px 25px rgba(231, 76, 60, 0.3);
+           animation: slideIn 0.5s ease;
+           cursor: pointer;
+           border-left: 4px solid #C0392B;
+           font-weight: 500;
+       }
 
-        @keyframes slideIn {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
+       @keyframes slideIn {
+           from { transform: translateX(100%); opacity: 0; }
+           to { transform: translateX(0); opacity: 1; }
+       }
 
-        .controls {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 30px;
-        }
+       .controls {
+           display: grid;
+           grid-template-columns: 1fr 1fr;
+           gap: 20px;
+           margin-bottom: 30px;
+       }
 
-        .search-box {
-            grid-column: span 2;
-            position: relative;
-        }
+       .search-box {
+           grid-column: span 2;
+           position: relative;
+       }
 
-        .search-input {
-            width: 100%;
-            padding: 15px 50px 15px 20px;
-            border: 2px solid #e1e8ed;
-            border-radius: 25px;
-            font-size: 16px;
-            transition: all 0.3s ease;
-        }
+       .search-input {
+           width: 100%;
+           padding: 15px 50px 15px 20px;
+           border: 2px solid #e1e8ed;
+           border-radius: 25px;
+           font-size: 16px;
+           transition: all 0.3s ease;
+       }
 
-        .search-input:focus {
-            outline: none;
-            border-color: #8E44AD;
-            box-shadow: 0 0 20px rgba(142, 68, 173, 0.25);
-        }
+       .search-input:focus {
+           outline: none;
+           border-color: #8E44AD;
+           box-shadow: 0 0 20px rgba(142, 68, 173, 0.25);
+       }
 
-        .search-icon {
-            position: absolute;
-            right: 20px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #8E44AD;
-            font-size: 20px;
-        }
+       .search-icon {
+           position: absolute;
+           right: 20px;
+           top: 50%;
+           transform: translateY(-50%);
+           color: #8E44AD;
+           font-size: 20px;
+       }
 
-        .task-form {
-            background: linear-gradient(135deg, #F8F9FA, #FFFFFF);
-            padding: 30px;
-            border-radius: 12px;
-            margin-bottom: 35px;
-            border: 2px solid #E8ECEF;
-            box-shadow: 0 4px 15px rgba(106, 76, 147, 0.08);
-        }
+       .task-form {
+           background: linear-gradient(135deg, #F8F9FA, #FFFFFF);
+           padding: 30px;
+           border-radius: 12px;
+           margin-bottom: 35px;
+           border: 2px solid #E8ECEF;
+           box-shadow: 0 4px 15px rgba(106, 76, 147, 0.08);
+       }
 
-        .form-group {
-            margin-bottom: 20px;
-        }
+       .form-group {
+           margin-bottom: 20px;
+       }
 
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 15px;
-        }
+       .form-row {
+           display: grid;
+           grid-template-columns: 1fr 1fr 1fr;
+           gap: 15px;
+       }
 
-        label {
-            display: block;
-            margin-bottom: 8px;
-            color: #2C3E50;
-            font-weight: 600;
-            font-size: 14px;
-        }
+       label {
+           display: block;
+           margin-bottom: 8px;
+           color: #2C3E50;
+           font-weight: 600;
+           font-size: 14px;
+       }
 
-        input, textarea, select {
-            width: 100%;
-            padding: 14px 16px;
-            border: 2px solid #E8ECEF;
-            border-radius: 8px;
-            font-size: 14px;
-            transition: all 0.3s ease;
-            background: #FFFFFF;
-            color: #2C3E50;
-        }
+       input, textarea, select {
+           width: 100%;
+           padding: 14px 16px;
+           border: 2px solid #E8ECEF;
+           border-radius: 8px;
+           font-size: 14px;
+           transition: all 0.3s ease;
+           background: #FFFFFF;
+           color: #2C3E50;
+       }
 
-        input:focus, textarea:focus, select:focus {
-            outline: none;
-            border-color: #8E44AD;
-            box-shadow: 0 0 15px rgba(142, 68, 173, 0.15);
-            background: #FAFBFC;
-        }
+       input:focus, textarea:focus, select:focus {
+           outline: none;
+           border-color: #8E44AD;
+           box-shadow: 0 0 15px rgba(142, 68, 173, 0.15);
+           background: #FAFBFC;
+       }
 
-        textarea {
-            height: 80px;
-            resize: vertical;
-        }
+       textarea {
+           height: 80px;
+           resize: vertical;
+       }
 
-        .btn {
-            background: linear-gradient(135deg, #6A4C93, #8E44AD);
-            color: white;
-            border: none;
-            padding: 14px 28px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            box-shadow: 0 6px 20px rgba(106, 76, 147, 0.3);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
+       .btn {
+           background: linear-gradient(135deg, #6A4C93, #8E44AD);
+           color: white;
+           border: none;
+           padding: 14px 28px;
+           border-radius: 8px;
+           cursor: pointer;
+           font-size: 14px;
+           font-weight: 600;
+           transition: all 0.3s ease;
+           box-shadow: 0 6px 20px rgba(106, 76, 147, 0.3);
+           text-transform: uppercase;
+           letter-spacing: 0.5px;
+       }
 
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(106, 76, 147, 0.4);
-            background: linear-gradient(135deg, #5D4077, #7D3C98);
-        }
+       .btn:hover {
+           transform: translateY(-2px);
+           box-shadow: 0 10px 30px rgba(106, 76, 147, 0.4);
+           background: linear-gradient(135deg, #5D4077, #7D3C98);
+       }
 
-        .tasks-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 20px;
-        }
+       .tasks-grid {
+           display: grid;
+           grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+           gap: 20px;
+       }
 
-        .task-card {
-            background: #FFFFFF;
-            padding: 24px;
-            border-radius: 12px;
-            box-shadow: 0 6px 25px rgba(106, 76, 147, 0.12);
-            transition: all 0.3s ease;
-            border-left: 4px solid;
-            position: relative;
-            cursor: pointer;
-            border-top: 1px solid rgba(142, 68, 173, 0.1);
-        }
+       .task-card {
+           background: #FFFFFF;
+           padding: 24px;
+           border-radius: 12px;
+           box-shadow: 0 6px 25px rgba(106, 76, 147, 0.12);
+           transition: all 0.3s ease;
+           border-left: 4px solid;
+           position: relative;
+           cursor: pointer;
+           border-top: 1px solid rgba(142, 68, 173, 0.1);
+       }
 
-        .task-card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 15px 45px rgba(106, 76, 147, 0.2);
-        }
+       .task-card:hover {
+           transform: translateY(-6px);
+           box-shadow: 0 15px 45px rgba(106, 76, 147, 0.2);
+       }
 
-        .task-card.high { 
-            border-left-color: #E74C3C; 
-            background: linear-gradient(135deg, #FFFFFF, #FDF2F2);
-        }
-        .task-card.medium { 
-            border-left-color: #F39C12; 
-            background: linear-gradient(135deg, #FFFFFF, #FEF9E7);
-        }
-        .task-card.low { 
-            border-left-color: #8E44AD; 
-            background: linear-gradient(135deg, #FFFFFF, #F4F1F8);
-        }
+       .task-card.high { 
+           border-left-color: #E74C3C; 
+           background: linear-gradient(135deg, #FFFFFF, #FDF2F2);
+       }
+       .task-card.medium { 
+           border-left-color: #F39C12; 
+           background: linear-gradient(135deg, #FFFFFF, #FEF9E7);
+       }
+       .task-card.low { 
+           border-left-color: #8E44AD; 
+           background: linear-gradient(135deg, #FFFFFF, #F4F1F8);
+       }
 
-        .task-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-        }
+       .task-header {
+           display: flex;
+           justify-content: space-between;
+           align-items: center;
+           margin-bottom: 15px;
+       }
 
-        .task-date {
-            font-size: 12px;
-            color: #7F8C8D;
-            background: linear-gradient(135deg, #F8F9FA, #E9ECEF);
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-weight: 500;
-            border: 1px solid #E9ECEF;
-        }
+       .task-date {
+           font-size: 12px;
+           color: #7F8C8D;
+           background: linear-gradient(135deg, #F8F9FA, #E9ECEF);
+           padding: 6px 12px;
+           border-radius: 20px;
+           font-weight: 500;
+           border: 1px solid #E9ECEF;
+       }
 
-        .task-priority {
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
+       .task-priority {
+           padding: 6px 14px;
+           border-radius: 20px;
+           font-size: 11px;
+           font-weight: 700;
+           text-transform: uppercase;
+           letter-spacing: 0.5px;
+       }
 
-        .priority-high { 
-            background: linear-gradient(135deg, #E74C3C, #C0392B); 
-            color: white; 
-            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
-        }
-        .priority-medium { 
-            background: linear-gradient(135deg, #F39C12, #E67E22); 
-            color: white; 
-            box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3);
-        }
-        .priority-low { 
-            background: linear-gradient(135deg, #8E44AD, #6A4C93); 
-            color: white; 
-            box-shadow: 0 4px 15px rgba(142, 68, 173, 0.3);
-        }
+       .priority-high { 
+           background: linear-gradient(135deg, #E74C3C, #C0392B); 
+           color: white; 
+           box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+       }
+       .priority-medium { 
+           background: linear-gradient(135deg, #F39C12, #E67E22); 
+           color: white; 
+           box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3);
+       }
+       .priority-low { 
+           background: linear-gradient(135deg, #8E44AD, #6A4C93); 
+           color: white; 
+           box-shadow: 0 4px 15px rgba(142, 68, 173, 0.3);
+       }
 
-        .task-content {
-            margin-bottom: 18px;
-            line-height: 1.7;
-            color: #2C3E50;
-            font-weight: 400;
-        }
+       .task-content {
+           margin-bottom: 18px;
+           line-height: 1.7;
+           color: #2C3E50;
+           font-weight: 400;
+       }
 
-        .task-deadline {
-            font-size: 12px;
-            color: #7F8C8D;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-weight: 500;
-        }
+       .task-deadline {
+           font-size: 12px;
+           color: #7F8C8D;
+           display: flex;
+           align-items: center;
+           gap: 6px;
+           font-weight: 500;
+       }
 
-        .deadline-warning {
-            color: #E74C3C !important;
-            font-weight: 700;
-        }
+       .deadline-warning {
+           color: #E74C3C !important;
+           font-weight: 700;
+       }
 
-        .delete-btn {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            background: linear-gradient(135deg, #E74C3C, #C0392B);
-            color: white;
-            border: none;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 14px;
-            display: none;
-            font-weight: 600;
-            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
-        }
+       .delete-btn {
+           position: absolute;
+           top: 12px;
+           right: 12px;
+           background: linear-gradient(135deg, #E74C3C, #C0392B);
+           color: white;
+           border: none;
+           width: 28px;
+           height: 28px;
+           border-radius: 50%;
+           cursor: pointer;
+           font-size: 14px;
+           display: none;
+           font-weight: 600;
+           box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+       }
 
-        .task-card:hover .delete-btn {
-            display: block;
-        }
+       .task-card:hover .delete-btn {
+           display: block;
+       }
 
-        .highlight {
-            background: linear-gradient(135deg, #FFF3CD, #F7DC6F);
-            padding: 3px 6px;
-            border-radius: 4px;
-            font-weight: 600;
-            color: #B7950B;
-            border: 1px solid #F7DC6F;
-        }
+       .highlight {
+           background: linear-gradient(135deg, #FFF3CD, #F7DC6F);
+           padding: 3px 6px;
+           border-radius: 4px;
+           font-weight: 600;
+           color: #B7950B;
+           border: 1px solid #F7DC6F;
+       }
 
-        .search-results {
-            background: linear-gradient(135deg, #F4F1F8, #E8E3F3);
-            padding: 18px 20px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-            border-left: 4px solid #8E44AD;
-            box-shadow: 0 4px 15px rgba(142, 68, 173, 0.1);
-        }
+       .search-results {
+           background: linear-gradient(135deg, #F4F1F8, #E8E3F3);
+           padding: 18px 20px;
+           border-radius: 12px;
+           margin-bottom: 25px;
+           border-left: 4px solid #8E44AD;
+           box-shadow: 0 4px 15px rgba(142, 68, 173, 0.1);
+       }
 
-        .empty-state {
-            text-align: center;
-            color: #7F8C8D;
-            padding: 80px 20px;
-        }
+       .empty-state {
+           text-align: center;
+           color: #7F8C8D;
+           padding: 80px 20px;
+       }
 
-        .empty-state h3 {
-            color: #2C3E50;
-            font-weight: 600;
-            margin-bottom: 12px;
-        }
+       .empty-state h3 {
+           color: #2C3E50;
+           font-weight: 600;
+           margin-bottom: 12px;
+       }
 
-        @media (max-width: 768px) {
-            .controls {
-                grid-template-columns: 1fr;
-            }
-            
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-            
-            .tasks-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            h1 {
-                font-size: 2rem;
-            }
-        }
-    </style>
+       @media (max-width: 768px) {
+           .controls {
+               grid-template-columns: 1fr;
+           }
+           
+           .form-row {
+               grid-template-columns: 1fr;
+           }
+           
+           .tasks-grid {
+               grid-template-columns: 1fr;
+           }
+           
+           h1 {
+               font-size: 2rem;
+           }
+       }
+   </style>
 </head>
 <body>
-    <div class="container">
-        <h1>📝 Daily Task Manager</h1>
-        
-        <div class="controls">
-            <div class="search-box">
-                <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search tasks or click any word in tasks to highlight all occurrences...">
-                <span class="search-icon">🔍</span>
-            </div>
-        </div>
+   <div class="container">
+       <h1>📝 Daily Task Manager</h1>
+       
+       <div class="controls">
+           <div class="search-box">
+               <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search tasks or click any word in tasks to highlight all occurrences...">
+               <span class="search-icon">🔍</span>
+           </div>
+       </div>
 
-        <div class="task-form">
-            <div class="form-group">
-                <label for="taskText">Task Description</label>
-                <textarea id="taskText" placeholder="Enter your task details..."></textarea>
-            </div>
-            
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="taskDate">Date</label>
-                    <input type="date" id="taskDate">
-                </div>
-                
-                <div class="form-group">
-                    <label for="taskPriority">Priority</label>
-                    <select id="taskPriority">
-                        <option value="high">🔴 High</option>
-                        <option value="medium">🟡 Medium</option>
-                        <option value="low">🟢 Low</option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label for="taskDeadline">Deadline</label>
-                    <input type="datetime-local" id="taskDeadline">
-                </div>
-            </div>
-            
-            <button class="btn" onclick="addTask()">➕ Add Task</button>
-        </div>
+       <div class="task-form">
+           <div class="form-group">
+               <label for="taskText">Task Description</label>
+               <textarea id="taskText" placeholder="Enter your task details..."></textarea>
+           </div>
+           
+           <div class="form-row">
+               <div class="form-group">
+                   <label for="taskDate">Date</label>
+                   <input type="date" id="taskDate">
+               </div>
+               
+               <div class="form-group">
+                   <label for="taskPriority">Priority</label>
+                   <select id="taskPriority">
+                       <option value="high">🔴 High</option>
+                       <option value="medium">🟡 Medium</option>
+                       <option value="low">🟢 Low</option>
+                   </select>
+               </div>
+               
+               <div class="form-group">
+                   <label for="taskDeadline">Deadline</label>
+                   <input type="datetime-local" id="taskDeadline">
+               </div>
+           </div>
+           
+           <button class="btn" onclick="addTask()">➕ Add Task</button>
+       </div>
 
-        <div id="searchResults"></div>
-        <div id="tasksContainer" class="tasks-grid"></div>
-    </div>
+       <div id="searchResults"></div>
+       <div id="tasksContainer" class="tasks-grid"></div>
+   </div>
 
-    <div id="notifications" class="notifications"></div>
+   <div id="notifications" class="notifications"></div>
 
-    <script>
-        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
-        let searchTerm = '';
+   <script>
+       let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+       let searchTerm = '';
 
-        // Set today's date as default
-        document.getElementById('taskDate').value = new Date().toISOString().split('T')[0];
+       // Set today's date as default
+       document.getElementById('taskDate').value = new Date().toISOString().split('T')[0];
 
-        function addTask() {
-            const text = document.getElementById('taskText').value;
-            const date = document.getElementById('taskDate').value;
-            const priority = document.getElementById('taskPriority').value;
-            const deadline = document.getElementById('taskDeadline').value;
+       function addTask() {
+           const text = document.getElementById('taskText').value;
+           const date = document.getElementById('taskDate').value;
+           const priority = document.getElementById('taskPriority').value;
+           const deadline = document.getElementById('taskDeadline').value;
 
-            if (!text.trim()) {
-                alert('Please enter a task description');
-                return;
-            }
+           if (!text.trim()) {
+               alert('Please enter a task description');
+               return;
+           }
 
-            const task = {
-                id: Date.now(),
-                text,
-                date,
-                priority,
-                deadline,
-                createdAt: new Date().toISOString()
-            };
+           const task = {
+               id: Date.now(),
+               text,
+               date,
+               priority,
+               deadline,
+               createdAt: new Date().toISOString()
+           };
 
-            tasks.unshift(task);
-            saveTasks();
-            renderTasks();
-            clearForm();
-            
-            showNotification('✅ Task added successfully!', 'success');
-        }
+           tasks.unshift(task);
+           saveTasks();
+           renderTasks();
+           clearForm();
+           
+           showNotification('✅ Task added successfully!', 'success');
+       }
 
-        function deleteTask(id) {
-            tasks = tasks.filter(task => task.id !== id);
-            saveTasks();
-            renderTasks();
-            showNotification('🗑️ Task deleted', 'info');
-        }
+       function deleteTask(id) {
+           tasks = tasks.filter(task => task.id !== id);
+           saveTasks();
+           renderTasks();
+           showNotification('🗑️ Task deleted', 'info');
+       }
 
-        function clearForm() {
-            document.getElementById('taskText').value = '';
-            document.getElementById('taskDate').value = new Date().toISOString().split('T')[0];
-            document.getElementById('taskPriority').value = 'medium';
-            document.getElementById('taskDeadline').value = '';
-        }
+       function clearForm() {
+           document.getElementById('taskText').value = '';
+           document.getElementById('taskDate').value = new Date().toISOString().split('T')[0];
+           document.getElementById('taskPriority').value = 'medium';
+           document.getElementById('taskDeadline').value = '';
+       }
 
-        function saveTasks() {
-            localStorage.setItem('tasks', JSON.stringify(tasks));
-        }
+       function saveTasks() {
+           localStorage.setItem('tasks', JSON.stringify(tasks));
+       }
 
-        function formatDate(dateStr) {
-            return new Date(dateStr).toLocaleDateString('en-US', {
-                weekday: 'short',
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric'
-            });
-        }
+       function formatDate(dateStr) {
+           return new Date(dateStr).toLocaleDateString('en-US', {
+               weekday: 'short',
+               year: 'numeric',
+               month: 'short',
+               day: 'numeric'
+           });
+       }
 
-        function formatDateTime(dateTimeStr) {
-            if (!dateTimeStr) return '';
-            return new Date(dateTimeStr).toLocaleString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            });
-        }
+       function formatDateTime(dateTimeStr) {
+           if (!dateTimeStr) return '';
+           return new Date(dateTimeStr).toLocaleString('en-US', {
+               month: 'short',
+               day: 'numeric',
+               hour: '2-digit',
+               minute: '2-digit'
+           });
+       }
 
-        function isDeadlineClose(deadline) {
-            if (!deadline) return false;
-            const deadlineDate = new Date(deadline);
-            const now = new Date();
-            const timeDiff = deadlineDate - now;
-            return timeDiff <= 24 * 60 * 60 * 1000 && timeDiff > 0; // Within 24 hours
-        }
+       function isDeadlineClose(deadline) {
+           if (!deadline) return false;
+           const deadlineDate = new Date(deadline);
+           const now = new Date();
+           const timeDiff = deadlineDate - now;
+           return timeDiff <= 24 * 60 * 60 * 1000 && timeDiff > 0; // Within 24 hours
+       }
 
-        function isOverdue(deadline) {
-            if (!deadline) return false;
-            return new Date(deadline) < new Date();
-        }
+       function isOverdue(deadline) {
+           if (!deadline) return false;
+           return new Date(deadline) < new Date();
+       }
 
-        function highlightText(text, term) {
-            if (!term) return text;
-            const regex = new RegExp(`(${term})`, 'gi');
-            return text.replace(regex, '<span class="highlight">$1</span>');
-        }
+       function highlightText(text, term) {
+           if (!term) return text;
+           const regex = new RegExp(`(${term})`, 'gi');
+           return text.replace(regex, '<span class="highlight">$1</span>');
+       }
 
-        function handleWordClick(word) {
-            searchTerm = word.toLowerCase();
-            document.getElementById('searchInput').value = word;
-            renderTasks();
-            showSearchResults(word);
-        }
+       function handleWordClick(word) {
+           searchTerm = word.toLowerCase();
+           document.getElementById('searchInput').value = word;
+           renderTasks();
+           showSearchResults(word);
+       }
 
-        function showSearchResults(term) {
-            const results = tasks.filter(task => 
-                task.text.toLowerCase().includes(term.toLowerCase())
-            );
-            
-            const resultsDiv = document.getElementById('searchResults');
-            if (results.length > 0) {
-                resultsDiv.innerHTML = `
-                    <div class="search-results">
-                        <strong>🔍 Found "${term}" in ${results.length} task(s)</strong>
-                        <button onclick="clearSearch()" style="float: right; background: none; border: none; cursor: pointer;">❌</button>
-                    </div>
-                `;
-                resultsDiv.style.display = 'block';
-            } else {
-                resultsDiv.style.display = 'none';
-            }
-        }
+       function showSearchResults(term) {
+           const results = tasks.filter(task => 
+               task.text.toLowerCase().includes(term.toLowerCase())
+           );
+           
+           const resultsDiv = document.getElementById('searchResults');
+           if (results.length > 0) {
+               resultsDiv.innerHTML = `
+                   <div class="search-results">
+                       <strong>🔍 Found "${term}" in ${results.length} task(s)</strong>
+                       <button onclick="clearSearch()" style="float: right; background: none; border: none; cursor: pointer;">❌</button>
+                   </div>
+               `;
+               resultsDiv.style.display = 'block';
+           } else {
+               resultsDiv.style.display = 'none';
+           }
+       }
 
-        function clearSearch() {
-            searchTerm = '';
-            document.getElementById('searchInput').value = '';
-            document.getElementById('searchResults').style.display = 'none';
-            renderTasks();
-        }
+       function clearSearch() {
+           searchTerm = '';
+           document.getElementById('searchInput').value = '';
+           document.getElementById('searchResults').style.display = 'none';
+           renderTasks();
+       }
 
-        function makeWordsClickable(text) {
-            return text.split(' ').map(word => {
-                const cleanWord = word.replace(/[^\w]/g, '');
-                if (cleanWord.length > 2) {
-                    return `<span onclick="handleWordClick('${cleanWord}')" style="cursor: pointer; color: #8E44AD; transition: all 0.2s ease; padding: 1px 2px; border-radius: 3px;" onmouseover="this.style.background='#F4F1F8'" onmouseout="this.style.background='transparent'" title="Click to search for '${cleanWord}'">${word}</span>`;
-                }
-                return word;
-            }).join(' ');
-        }
+       function makeWordsClickable(text) {
+           return text.split(' ').map(word => {
+               const cleanWord = word.replace(/[^\w]/g, '');
+               if (cleanWord.length > 2) {
+                   return `<span onclick="handleWordClick('${cleanWord}')" style="cursor: pointer; color: #8E44AD; transition: all 0.2s ease; padding: 1px 2px; border-radius: 3px;" onmouseover="this.style.background='#F4F1F8'" onmouseout="this.style.background='transparent'" title="Click to search for '${cleanWord}'">${word}</span>`;
+               }
+               return word;
+           }).join(' ');
+       }
 
-        function renderTasks() {
-            const container = document.getElementById('tasksContainer');
-            let filteredTasks = tasks;
+       function renderTasks() {
+           const container = document.getElementById('tasksContainer');
+           let filteredTasks = tasks;
 
-            if (searchTerm) {
-                filteredTasks = tasks.filter(task => 
-                    task.text.toLowerCase().includes(searchTerm.toLowerCase())
-                );
-            }
+           if (searchTerm) {
+               filteredTasks = tasks.filter(task => 
+                   task.text.toLowerCase().includes(searchTerm.toLowerCase())
+               );
+           }
 
-            if (filteredTasks.length === 0) {
-                container.innerHTML = `
-                    <div class="empty-state">
-                        <div style="font-size: 4rem; margin-bottom: 20px;">📝</div>
-                        <h3>No tasks found</h3>
-                        <p>${searchTerm ? `No tasks contain "${searchTerm}"` : 'Add your first task to get started!'}</p>
-                    </div>
-                `;
-                return;
-            }
+           if (filteredTasks.length === 0) {
+               container.innerHTML = `
+                   <div class="empty-state">
+                       <div style="font-size: 4rem; margin-bottom: 20px;">📝</div>
+                       <h3>No tasks found</h3>
+                       <p>${searchTerm ? `No tasks contain "${searchTerm}"` : 'Add your first task to get started!'}</p>
+                   </div>
+               `;
+               return;
+           }
 
-            container.innerHTML = filteredTasks.map(task => {
-                const deadlineClass = task.deadline ? (isOverdue(task.deadline) ? 'deadline-warning' : (isDeadlineClose(task.deadline) ? 'deadline-warning' : '')) : '';
-                const deadlineText = task.deadline ? (isOverdue(task.deadline) ? '⚠️ OVERDUE' : (isDeadlineClose(task.deadline) ? '⚠️ Due soon' : '⏰ Due')) : '';
-                
-                let processedText = makeWordsClickable(task.text);
-                if (searchTerm) {
-                    processedText = highlightText(processedText, searchTerm);
-                }
+           container.innerHTML = filteredTasks.map(task => {
+               const deadlineClass = task.deadline ? (isOverdue(task.deadline) ? 'deadline-warning' : (isDeadlineClose(task.deadline) ? 'deadline-warning' : '')) : '';
+               const deadlineText = task.deadline ? (isOverdue(task.deadline) ? '⚠️ OVERDUE' : (isDeadlineClose(task.deadline) ? '⚠️ Due soon' : '⏰ Due')) : '';
+               
+               let processedText = makeWordsClickable(task.text);
+               if (searchTerm) {
+                   processedText = highlightText(processedText, searchTerm);
+               }
 
-                return `
-                    <div class="task-card ${task.priority}">
-                        <button class="delete-btn" onclick="deleteTask(${task.id})">×</button>
-                        <div class="task-header">
-                            <div class="task-date">📅 ${formatDate(task.date)}</div>
-                            <div class="task-priority priority-${task.priority}">
-                                ${task.priority === 'high' ? '🔴' : task.priority === 'medium' ? '🟡' : '🟢'} ${task.priority}
-                            </div>
-                        </div>
-                        <div class="task-content">${processedText}</div>
-                        ${task.deadline ? `<div class="task-deadline ${deadlineClass}">${deadlineText}: ${formatDateTime(task.deadline)}</div>` : ''}
-                    </div>
-                `;
-            }).join('');
-        }
+               return `
+                   <div class="task-card ${task.priority}">
+                       <button class="delete-btn" onclick="deleteTask(${task.id})">×</button>
+                       <div class="task-header">
+                           <div class="task-date">📅 ${formatDate(task.date)}</div>
+                           <div class="task-priority priority-${task.priority}">
+                               ${task.priority === 'high' ? '🔴' : task.priority === 'medium' ? '🟡' : '🟢'} ${task.priority}
+                           </div>
+                       </div>
+                       <div class="task-content">${processedText}</div>
+                       ${task.deadline ? `<div class="task-deadline ${deadlineClass}">${deadlineText}: ${formatDateTime(task.deadline)}</div>` : ''}
+                   </div>
+               `;
+           }).join('');
+       }
 
-        function checkDeadlines() {
-            const now = new Date();
-            tasks.forEach(task => {
-                if (task.deadline) {
-                    const deadlineDate = new Date(task.deadline);
-                    const timeDiff = deadlineDate - now;
-                    
-                    // Notify if deadline is within 1 hour and hasn't been notified recently
-                    if (timeDiff > 0 && timeDiff <= 60 * 60 * 1000) {
-                        const lastNotified = localStorage.getItem(`notified_${task.id}`);
-                        const shouldNotify = !lastNotified || (now - new Date(lastNotified)) > 30 * 60 * 1000; // 30 min gap
-                        
-                        if (shouldNotify) {
-                            showNotification(`⚠️ Task deadline approaching: ${task.text.substring(0, 50)}...`, 'warning');
-                            localStorage.setItem(`notified_${task.id}`, now.toISOString());
-                        }
-                    } else if (timeDiff <= 0) {
-                        // Overdue notification
-                        const lastOverdueNotified = localStorage.getItem(`overdue_${task.id}`);
-                        const shouldNotifyOverdue = !lastOverdueNotified || (now - new Date(lastOverdueNotified)) > 60 * 60 * 1000; // 1 hour gap
-                        
-                        if (shouldNotifyOverdue) {
-                            showNotification(`🚨 OVERDUE: ${task.text.substring(0, 50)}...`, 'error');
-                            localStorage.setItem(`overdue_${task.id}`, now.toISOString());
-                        }
-                    }
-                }
-            });
-        }
+       function checkDeadlines() {
+           const now = new Date();
+           tasks.forEach(task => {
+               if (task.deadline) {
+                   const deadlineDate = new Date(task.deadline);
+                   const timeDiff = deadlineDate - now;
+                   
+                   // Notify if deadline is within 1 hour and hasn't been notified recently
+                   if (timeDiff > 0 && timeDiff <= 60 * 60 * 1000) {
+                       const lastNotified = localStorage.getItem(`notified_${task.id}`);
+                       const shouldNotify = !lastNotified || (now - new Date(lastNotified)) > 30 * 60 * 1000; // 30 min gap
+                       
+                       if (shouldNotify) {
+                           showNotification(`⚠️ Task deadline approaching: ${task.text.substring(0, 50)}...`, 'warning');
+                           localStorage.setItem(`notified_${task.id}`, now.toISOString());
+                       }
+                   } else if (timeDiff <= 0) {
+                       // Overdue notification
+                       const lastOverdueNotified = localStorage.getItem(`overdue_${task.id}`);
+                       const shouldNotifyOverdue = !lastOverdueNotified || (now - new Date(lastOverdueNotified)) > 60 * 60 * 1000; // 1 hour gap
+                       
+                       if (shouldNotifyOverdue) {
+                           showNotification(`🚨 OVERDUE: ${task.text.substring(0, 50)}...`, 'error');
+                           localStorage.setItem(`overdue_${task.id}`, now.toISOString());
+                       }
+                   }
+               }
+           });
+       }
 
-        function showNotification(message, type = 'info') {
-            const notification = document.createElement('div');
-            notification.className = 'notification';
-            notification.innerHTML = message;
-            notification.onclick = () => notification.remove();
-            
-            if (type === 'success') notification.style.background = 'linear-gradient(135deg, #8E44AD, #6A4C93)';
-            if (type === 'warning') notification.style.background = 'linear-gradient(135deg, #F39C12, #E67E22)';
-            if (type === 'error') notification.style.background = 'linear-gradient(135deg, #E74C3C, #C0392B)';
-            
-            document.getElementById('notifications').appendChild(notification);
-            
-            setTimeout(() => notification.remove(), 5000);
-        }
+       function showNotification(message, type = 'info') {
+           const notification = document.createElement('div');
+           notification.className = 'notification';
+           notification.innerHTML = message;
+           notification.onclick = () => notification.remove();
+           
+           if (type === 'success') notification.style.background = 'linear-gradient(135deg, #8E44AD, #6A4C93)';
+           if (type === 'warning') notification.style.background = 'linear-gradient(135deg, #F39C12, #E67E22)';
+           if (type === 'error') notification.style.background = 'linear-gradient(135deg, #E74C3C, #C0392B)';
+           
+           document.getElementById('notifications').appendChild(notification);
+           
+           setTimeout(() => notification.remove(), 5000);
+       }
 
-        // Search functionality
-        document.getElementById('searchInput').addEventListener('input', function(e) {
-            searchTerm = e.target.value.toLowerCase();
-            if (searchTerm) {
-                showSearchResults(searchTerm);
-            } else {
-                document.getElementById('searchResults').style.display = 'none';
-            }
-            renderTasks();
-        });
+       // Search functionality
+       document.getElementById('searchInput').addEventListener('input', function(e) {
+           searchTerm = e.target.value.toLowerCase();
+           if (searchTerm) {
+               showSearchResults(searchTerm);
+           } else {
+               document.getElementById('searchResults').style.display = 'none';
+           }
+           renderTasks();
+       });
 
-        // Initialize app
-        renderTasks();
-        checkDeadlines();
-        
-        // Check deadlines every minute
-        setInterval(checkDeadlines, 60000);
+       // Initialize app
+       renderTasks();
+       checkDeadlines();
+       
+       // Check deadlines every minute
+       setInterval(checkDeadlines, 60000);
 
-        // Auto-save on page unload
-        window.addEventListener('beforeunload', saveTasks);
-    </script>
+       // Auto-save on page unload
+       window.addEventListener('beforeunload', saveTasks);
+   </script>
 </body>
 </html>
